@@ -1,5 +1,13 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Summary } from '../components/summary';
@@ -29,6 +37,10 @@ function normalize(text: string): string {
       <app-summary [transactions]="transactions()" />
       <app-transaction-filter [filter]="filter()" (filterChange)="filter.set($event)" />
 
+      @if (deleteError()) {
+        <p role="alert">Não foi possível excluir a transação. Tente novamente.</p>
+      }
+
       <ul class="transactions">
         @for (item of filteredTransactions(); track item.id) {
           <li>
@@ -44,6 +56,13 @@ function normalize(text: string): string {
               <a [routerLink]="[item.id, 'edit']" [attr.aria-label]="'Editar ' + item.description">
                 Editar
               </a>
+              <button
+                type="button"
+                [attr.aria-label]="'Excluir ' + item.description"
+                (click)="askDelete(item)"
+              >
+                Excluir
+              </button>
             </div>
           </li>
         } @empty {
@@ -57,6 +76,17 @@ function normalize(text: string): string {
         }
       </ul>
     }
+
+    <dialog #deleteDialog aria-labelledby="delete-title" aria-describedby="delete-description">
+      <h2 id="delete-title">Excluir transação?</h2>
+      <p id="delete-description">
+        "{{ pendingDelete()?.description }}" será excluída. Essa ação não pode ser desfeita.
+      </p>
+      <div class="actions">
+        <button type="button" (click)="deleteDialog.close()">Cancelar</button>
+        <button type="button" (click)="confirmDelete()">Excluir</button>
+      </div>
+    </dialog>
   `,
   styles: `
     .header {
@@ -101,6 +131,16 @@ function normalize(text: string): string {
       gap: 1rem;
     }
 
+    dialog {
+      max-width: 24rem;
+      border: 1px solid #ccc;
+      border-radius: 0.5rem;
+    }
+
+    dialog .actions {
+      justify-content: flex-end;
+    }
+
     .description {
       font-weight: 600;
     }
@@ -113,11 +153,15 @@ function normalize(text: string): string {
 })
 export class TransactionList {
   private readonly api = inject(TransactionApi);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
 
   protected readonly transactions = signal<Transaction[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
   protected readonly filter = signal<TransactionFilterValue>({ type: 'all', search: '' });
+  protected readonly pendingDelete = signal<Transaction | null>(null);
+  protected readonly deleteError = signal(false);
 
   protected readonly filteredTransactions = computed(() => {
     const { type, search } = this.filter();
@@ -143,6 +187,30 @@ export class TransactionList {
           this.error.set(true);
           this.loading.set(false);
         },
+      });
+  }
+
+  protected askDelete(transaction: Transaction): void {
+    this.pendingDelete.set(transaction);
+    this.dialog().nativeElement.showModal();
+  }
+
+  protected confirmDelete(): void {
+    const transaction = this.pendingDelete();
+    this.dialog().nativeElement.close();
+    if (!transaction) {
+      return;
+    }
+
+    this.deleteError.set(false);
+    this.api
+      .remove(transaction.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        // Tirar a transação do signal basta: o resumo é computed e se atualiza sozinho.
+        next: () =>
+          this.transactions.update((list) => list.filter((item) => item.id !== transaction.id)),
+        error: () => this.deleteError.set(true),
       });
   }
 }
