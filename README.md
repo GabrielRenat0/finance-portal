@@ -1,5 +1,7 @@
 # Finance Portal
 
+[![CI](https://github.com/GabrielRenat0/finance-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielRenat0/finance-portal/actions/workflows/ci.yml)
+
 Portal financeiro em Angular para cadastrar receitas e despesas e acompanhar o saldo. Ele é dividido em duas aplicações, um shell e um micro front-end de transações, ligadas em tempo de execução com Native Federation.
 
 **Ver online:** <https://finance-portal-shell.vercel.app>. É uma demonstração pública e sem login: não cadastre dados reais.
