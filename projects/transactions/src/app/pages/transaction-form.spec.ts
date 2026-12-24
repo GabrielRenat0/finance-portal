@@ -88,6 +88,16 @@ describe('TransactionForm', () => {
       http.verify();
     });
 
+    it('should move the focus to the first invalid field', async () => {
+      fill('description', 'Freelance');
+      submit();
+      await harness.fixture.whenStable();
+
+      // A descrição é válida, então o primeiro campo com erro é o valor.
+      expect(document.activeElement?.id).toBe('amount');
+      http.verify();
+    });
+
     it('should create the transaction and go back to the list', async () => {
       fillValidForm();
       submit();

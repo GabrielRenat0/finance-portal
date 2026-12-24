@@ -1,59 +1,84 @@
-# FinancePortal
+# Finance Portal
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+Portal financeiro em Angular para cadastrar receitas e despesas e acompanhar o saldo. Ele é dividido em duas aplicações, um shell e um micro front-end de transações, ligadas em tempo de execução com Native Federation.
 
-## Development server
+## Funcionalidades
 
-To start a local development server, run:
+- Lista de transações com descrição, valor, tipo, categoria e data
+- Resumo com receitas, despesas e saldo, que se atualiza sozinho
+- Filtro por tipo e busca por descrição, sem diferenciar acentos nem maiúsculas
+- Cadastro e edição com validação, e exclusão com confirmação
+- Mensagens de carregamento, de erro e de lista vazia
 
-```bash
-ng serve
+## Arquitetura
+
+```text
+Navegador
+   |
+shell (porta 4200)            menu, layout e rotas principais
+   |  carrega em tempo de execução
+transactions (porta 4201)     telas de transações
+   |  HTTP
+API REST (porta 3000)         json-server
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- **shell:** a aplicação principal (host). Não conhece as regras de transações.
+- **transactions:** uma aplicação independente (remote), que expõe apenas as suas rotas.
+- **Native Federation:** faz o shell carregar o remote e compartilhar com ele as bibliotecas do Angular.
 
-## Code scaffolding
+O código da transactions fica separado em `data` (modelo e acesso à API), `pages` (telas ligadas a rotas) e `components` (partes visuais reutilizáveis).
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Em um projeto deste tamanho, micro front-end não seria necessário: ele foi usado aqui para estudo. O custo aparece no desempenho em celular, como mostra a seção [Lighthouse](#lighthouse).
 
-```bash
-ng generate component component-name
-```
+## Tecnologias
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Angular 22 (componentes standalone, signals e formulários reativos), TypeScript, Native Federation, json-server, Vitest e ESLint.
 
-```bash
-ng generate --help
-```
+## Como rodar
 
-## Building
-
-To build the project run:
+É preciso ter o Node.js 22.22.3 ou superior na linha 22, ou 24.15 ou superior na linha 24.
 
 ```bash
-ng build
+npm install
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Depois, rode em três terminais, nesta ordem:
 
 ```bash
-ng test
+npm run api                  # API em http://localhost:3000
+npm run start:transactions   # micro front-end em http://localhost:4201
+npm run start:shell          # aplicação principal em http://localhost:4200
 ```
 
-## Running end-to-end tests
+Abra <http://localhost:4200>. O que você cadastrar fica gravado no `db.json`; para voltar aos dados iniciais, use `git restore db.json`.
 
-For end-to-end (e2e) testing, run:
+## Testes e qualidade
 
 ```bash
-ng e2e
+npx ng test transactions --watch=false
+npx ng test shell --watch=false
+npx ng lint
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Os testes cobrem o serviço da API, o cálculo do saldo, o formulário (inclusive que um formulário inválido não chama a API), a lista com a API fora do ar e a exclusão com confirmação.
 
-## Additional Resources
+## Acessibilidade
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Todo campo tem `<label>`, e as mensagens de erro ficam ligadas ao campo com `aria-describedby`.
+- Dá para usar tudo só com o teclado, com o foco sempre visível.
+- Ao enviar o formulário com erro, o foco vai para o primeiro campo inválido.
+- Depois de excluir, o foco vai para o título da página, e um aviso confirma a exclusão para o leitor de tela.
+- O tipo da transação aparece escrito ("Receita" ou "Despesa"), e não só pela cor.
+- A página está marcada como português (`lang="pt-BR"`), e cada tela tem o seu título na aba.
+- O layout funciona a partir de 360 px de largura.
+
+## Lighthouse
+
+Notas do build de produção na tela de transações, com o Lighthouse 13.9.1, em 24/12/2026. É a mediana de 3 execuções, com o build servido localmente e compressão gzip.
+
+| Dispositivo | Desempenho | Acessibilidade | Boas práticas | SEO |
+|---|---|---|---|---|
+| Celular | 86 | 100 | 100 | 100 |
+| Computador | 100 | 100 | 100 | 100 |
+
+No celular, o Lighthouse simula um aparelho intermediário, com o processador 4 vezes mais lento. O desempenho perde pontos no tempo de bloqueio da página (de 280 a 580 ms entre as execuções). Boa parte dele vem do carregamento dos módulos pelo es-module-shims e pelo Native Federation, que buscam e processam no navegador cerca de 57 arquivos, entre eles as bibliotecas do Angular compartilhadas entre shell e remote.

@@ -1,5 +1,13 @@
 import { formatDate } from '@angular/common';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NonNullableFormBuilder,
@@ -175,6 +183,8 @@ export class TransactionForm {
   private readonly api = inject(TransactionApi);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly route = inject(ActivatedRoute);
 
   /** Id da transação em edição, ou null quando a rota é "new". */
@@ -227,6 +237,8 @@ export class TransactionForm {
     }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      // Espera a tela mostrar as mensagens e leva o foco ao primeiro campo com erro.
+      afterNextRender(() => this.focusFirstInvalidField(), { injector: this.injector });
       return;
     }
 
@@ -252,6 +264,10 @@ export class TransactionForm {
         this.saveError.set(true);
       },
     });
+  }
+
+  private focusFirstInvalidField(): void {
+    this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }
 
   private readId(): number | null {

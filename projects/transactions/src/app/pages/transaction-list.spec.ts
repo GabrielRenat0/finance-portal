@@ -72,6 +72,33 @@ describe('TransactionList', () => {
     http.verify();
   });
 
+  it('should delete only after confirmation and move the focus to the heading', async () => {
+    http.expectOne(url).flush(transactions);
+    await fixture.whenStable();
+
+    const dialog = element.querySelector('dialog') as HTMLDialogElement;
+    // O jsdom não implementa showModal() e close() do <dialog>, então o teste usa dublês.
+    dialog.showModal = vi.fn();
+    dialog.close = vi.fn();
+
+    element.querySelector<HTMLButtonElement>('[aria-label="Excluir Mercado"]')?.click();
+    expect(dialog.showModal).toHaveBeenCalled();
+    // Só abriu a confirmação: nenhuma requisição foi feita ainda.
+    http.verify();
+
+    const confirm = Array.from(dialog.querySelectorAll('button')).find(
+      (button) => button.textContent?.trim() === 'Excluir',
+    );
+    confirm?.click();
+    http.expectOne({ method: 'DELETE', url: `${url}/2` }).flush({});
+    await fixture.whenStable();
+
+    expect(element.querySelectorAll('.transactions li').length).toBe(1);
+    expect(element.querySelector('.status')?.textContent).toContain('"Mercado" foi excluída.');
+    expect(document.activeElement).toBe(element.querySelector('h1'));
+    http.verify();
+  });
+
   it('should tell when there are no transactions', async () => {
     http.expectOne(url).flush([]);
     await fixture.whenStable();

@@ -25,7 +25,8 @@ function normalize(text: string): string {
   imports: [CurrencyPipe, DatePipe, RouterLink, Summary, TransactionFilter],
   template: `
     <header class="header">
-      <h1>Transações</h1>
+      <!-- tabindex=-1: o título recebe o foco depois de uma exclusão, sem entrar na ordem do Tab. -->
+      <h1 #heading tabindex="-1">Transações</h1>
       <a routerLink="new">Nova transação</a>
     </header>
 
@@ -36,6 +37,9 @@ function normalize(text: string): string {
     } @else {
       <app-summary [transactions]="transactions()" />
       <app-transaction-filter [filter]="filter()" (filterChange)="filter.set($event)" />
+
+      <!-- Fica sempre na tela (vazio quando não há aviso), para o leitor de tela anunciar a mudança. -->
+      <p role="status" class="status">{{ statusMessage() }}</p>
 
       @if (deleteError()) {
         <p role="alert">Não foi possível excluir a transação. Tente novamente.</p>
@@ -48,8 +52,9 @@ function normalize(text: string): string {
               <span class="description">{{ item.description }}</span>
               <span class="meta">{{ item.category }} · {{ item.date | date: 'shortDate' }}</span>
             </div>
-            <div class="amount">
-              <span>{{ item.amount | currency: 'BRL' }}</span>
+            <!-- A cor ajuda, mas o tipo também aparece escrito: não depende só da cor. -->
+            <div class="amount" [class.income]="item.type === 'income'">
+              <span class="value">{{ item.amount | currency: 'BRL' }}</span>
               <span class="meta">{{ item.type === 'income' ? 'Receita' : 'Despesa' }}</span>
             </div>
             <div class="actions">
@@ -125,6 +130,23 @@ function normalize(text: string): string {
       align-items: flex-end;
     }
 
+    .value {
+      font-weight: 600;
+      color: #b42318;
+    }
+
+    .income .value {
+      color: #1a7f37;
+    }
+
+    .status:empty {
+      margin: 0;
+    }
+
+    h1:focus {
+      outline: none;
+    }
+
     .actions {
       display: flex;
       align-items: center;
@@ -155,6 +177,7 @@ export class TransactionList {
   private readonly api = inject(TransactionApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
+  private readonly heading = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
 
   protected readonly transactions = signal<Transaction[]>([]);
   protected readonly loading = signal(true);
@@ -162,6 +185,7 @@ export class TransactionList {
   protected readonly filter = signal<TransactionFilterValue>({ type: 'all', search: '' });
   protected readonly pendingDelete = signal<Transaction | null>(null);
   protected readonly deleteError = signal(false);
+  protected readonly statusMessage = signal('');
 
   protected readonly filteredTransactions = computed(() => {
     const { type, search } = this.filter();
@@ -203,13 +227,18 @@ export class TransactionList {
     }
 
     this.deleteError.set(false);
+    this.statusMessage.set('');
     this.api
       .remove(transaction.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        // Tirar a transação do signal basta: o resumo é computed e se atualiza sozinho.
-        next: () =>
-          this.transactions.update((list) => list.filter((item) => item.id !== transaction.id)),
+        next: () => {
+          // Tirar a transação do signal basta: o resumo é computed e se atualiza sozinho.
+          this.transactions.update((list) => list.filter((item) => item.id !== transaction.id));
+          this.statusMessage.set(`"${transaction.description}" foi excluída.`);
+          // O botão clicado sumiu junto com o item: o foco vai para o título, e não para o início da página.
+          this.heading().nativeElement.focus();
+        },
         error: () => this.deleteError.set(true),
       });
   }
