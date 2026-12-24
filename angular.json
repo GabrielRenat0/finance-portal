@@ -43,7 +43,10 @@
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "shell:esbuild:development"
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
@@ -144,7 +147,10 @@
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "transactions:esbuild:development"
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
