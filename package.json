@@ -22,9 +22,11 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "es-module-shims": "^2.8.0"
   },
   "devDependencies": {
+    "@angular-architects/native-federation": "^22.3.3",
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
@@ -36,6 +38,7 @@
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.73.0",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "@softarc/native-federation-orchestrator": "^4.11.0"
   }
 }

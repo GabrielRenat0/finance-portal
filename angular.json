@@ -14,6 +14,45 @@
       "prefix": "app",
       "architect": {
         "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "cacheExternalArtifacts": true,
+            "tsConfig": "projects/shell/tsconfig.federation.json"
+          },
+          "configurations": {
+            "production": {
+              "target": "shell:esbuild:production"
+            },
+            "development": {
+              "target": "shell:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "shell:serve-original:development",
+            "tsConfig": "projects/shell/tsconfig.federation.json",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 0
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["projects/shell/**/*.ts", "projects/shell/**/*.html"],
+            "eslintConfig": "projects/shell/eslint.config.js"
+          }
+        },
+        "esbuild": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "projects/shell/src/main.ts",
@@ -24,7 +63,8 @@
                 "input": "projects/shell/public"
               }
             ],
-            "styles": ["projects/shell/src/styles.css"]
+            "styles": ["projects/shell/src/styles.css"],
+            "polyfills": ["es-module-shims"]
           },
           "configurations": {
             "production": {
@@ -50,26 +90,19 @@
           },
           "defaultConfiguration": "production"
         },
-        "serve": {
+        "serve-original": {
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "shell:build:production"
+              "buildTarget": "shell:esbuild:production"
             },
             "development": {
-              "buildTarget": "shell:build:development"
+              "buildTarget": "shell:esbuild:development"
             }
           },
-          "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test"
-        },
-        "lint": {
-          "builder": "@angular-eslint/builder:lint",
+          "defaultConfiguration": "development",
           "options": {
-            "lintFilePatterns": ["projects/shell/**/*.ts", "projects/shell/**/*.html"],
-            "eslintConfig": "projects/shell/eslint.config.js"
+            "port": 4200
           }
         }
       }
@@ -82,6 +115,48 @@
       "prefix": "app",
       "architect": {
         "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "cacheExternalArtifacts": true,
+            "tsConfig": "projects/transactions/tsconfig.federation.json"
+          },
+          "configurations": {
+            "production": {
+              "target": "transactions:esbuild:production"
+            },
+            "development": {
+              "target": "transactions:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "transactions:serve-original:development",
+            "tsConfig": "projects/transactions/tsconfig.federation.json",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 0
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/transactions/**/*.ts",
+              "projects/transactions/**/*.html"
+            ],
+            "eslintConfig": "projects/transactions/eslint.config.js"
+          }
+        },
+        "esbuild": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "projects/transactions/src/main.ts",
@@ -92,7 +167,8 @@
                 "input": "projects/transactions/public"
               }
             ],
-            "styles": ["projects/transactions/src/styles.css"]
+            "styles": ["projects/transactions/src/styles.css"],
+            "polyfills": ["es-module-shims"]
           },
           "configurations": {
             "production": {
@@ -118,29 +194,19 @@
           },
           "defaultConfiguration": "production"
         },
-        "serve": {
+        "serve-original": {
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "transactions:build:production"
+              "buildTarget": "transactions:esbuild:production"
             },
             "development": {
-              "buildTarget": "transactions:build:development"
+              "buildTarget": "transactions:esbuild:development"
             }
           },
-          "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test"
-        },
-        "lint": {
-          "builder": "@angular-eslint/builder:lint",
+          "defaultConfiguration": "development",
           "options": {
-            "lintFilePatterns": [
-              "projects/transactions/**/*.ts",
-              "projects/transactions/**/*.html"
-            ],
-            "eslintConfig": "projects/transactions/eslint.config.js"
+            "port": 4201
           }
         }
       }
