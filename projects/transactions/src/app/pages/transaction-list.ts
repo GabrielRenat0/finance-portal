@@ -40,6 +40,11 @@ function normalize(text: string): string {
               <span>{{ item.amount | currency: 'BRL' }}</span>
               <span class="meta">{{ item.type === 'income' ? 'Receita' : 'Despesa' }}</span>
             </div>
+            <div class="actions">
+              <a [routerLink]="[item.id, 'edit']" [attr.aria-label]="'Editar ' + item.description">
+                Editar
+              </a>
+            </div>
           </li>
         } @empty {
           <li>
@@ -88,6 +93,12 @@ function normalize(text: string): string {
 
     .amount {
       align-items: flex-end;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
     }
 
     .description {

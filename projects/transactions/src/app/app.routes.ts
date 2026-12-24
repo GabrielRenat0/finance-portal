@@ -9,4 +9,8 @@ export const routes: Routes = [
     path: 'new',
     loadComponent: () => import('./pages/transaction-form').then((m) => m.TransactionForm),
   },
+  {
+    path: ':id/edit',
+    loadComponent: () => import('./pages/transaction-form').then((m) => m.TransactionForm),
+  },
 ];

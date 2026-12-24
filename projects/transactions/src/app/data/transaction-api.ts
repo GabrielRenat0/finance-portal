@@ -12,7 +12,15 @@ export class TransactionApi {
     return this.http.get<Transaction[]>(this.url);
   }
 
+  get(id: number): Observable<Transaction> {
+    return this.http.get<Transaction>(`${this.url}/${id}`);
+  }
+
   create(transaction: NewTransaction): Observable<Transaction> {
     return this.http.post<Transaction>(this.url, transaction);
+  }
+
+  update(transaction: Transaction): Observable<Transaction> {
+    return this.http.put<Transaction>(`${this.url}/${transaction.id}`, transaction);
   }
 }

@@ -46,86 +46,93 @@ const errorMessages: Record<Field, Record<string, string>> = {
   selector: 'app-transaction-form',
   imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <h1>Nova transação</h1>
+    <h1>{{ id === null ? 'Nova transação' : 'Editar transação' }}</h1>
 
-    <form [formGroup]="form" (ngSubmit)="save()">
-      <div class="field">
-        @let descriptionError = errorMessage('description');
-        <label for="description">Descrição</label>
-        <input
-          id="description"
-          formControlName="description"
-          [attr.aria-invalid]="descriptionError ? true : null"
-          [attr.aria-describedby]="descriptionError ? 'description-error' : null"
-        />
-        @if (descriptionError) {
-          <p id="description-error" class="error">{{ descriptionError }}</p>
+    @if (loading()) {
+      <p role="status">Carregando...</p>
+    } @else if (loadError()) {
+      <p role="alert">Não foi possível carregar a transação.</p>
+      <a routerLink="./" [relativeTo]="route.parent">Voltar para a lista</a>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="field">
+          @let descriptionError = errorMessage('description');
+          <label for="description">Descrição</label>
+          <input
+            id="description"
+            formControlName="description"
+            [attr.aria-invalid]="descriptionError ? true : null"
+            [attr.aria-describedby]="descriptionError ? 'description-error' : null"
+          />
+          @if (descriptionError) {
+            <p id="description-error" class="error">{{ descriptionError }}</p>
+          }
+        </div>
+
+        <div class="field">
+          @let amountError = errorMessage('amount');
+          <label for="amount">Valor (R$)</label>
+          <input
+            id="amount"
+            type="number"
+            inputmode="decimal"
+            step="0.01"
+            formControlName="amount"
+            [attr.aria-invalid]="amountError ? true : null"
+            [attr.aria-describedby]="amountError ? 'amount-error' : null"
+          />
+          @if (amountError) {
+            <p id="amount-error" class="error">{{ amountError }}</p>
+          }
+        </div>
+
+        <fieldset>
+          <legend>Tipo</legend>
+          <label><input type="radio" formControlName="type" value="income" /> Receita</label>
+          <label><input type="radio" formControlName="type" value="expense" /> Despesa</label>
+        </fieldset>
+
+        <div class="field">
+          @let categoryError = errorMessage('category');
+          <label for="category">Categoria</label>
+          <input
+            id="category"
+            formControlName="category"
+            [attr.aria-invalid]="categoryError ? true : null"
+            [attr.aria-describedby]="categoryError ? 'category-error' : null"
+          />
+          @if (categoryError) {
+            <p id="category-error" class="error">{{ categoryError }}</p>
+          }
+        </div>
+
+        <div class="field">
+          @let dateError = errorMessage('date');
+          <label for="date">Data</label>
+          <input
+            id="date"
+            type="date"
+            formControlName="date"
+            [attr.aria-invalid]="dateError ? true : null"
+            [attr.aria-describedby]="dateError ? 'date-error' : null"
+          />
+          @if (dateError) {
+            <p id="date-error" class="error">{{ dateError }}</p>
+          }
+        </div>
+
+        @if (saveError()) {
+          <p role="alert" class="error">Não foi possível salvar a transação. Tente novamente.</p>
         }
-      </div>
 
-      <div class="field">
-        @let amountError = errorMessage('amount');
-        <label for="amount">Valor (R$)</label>
-        <input
-          id="amount"
-          type="number"
-          inputmode="decimal"
-          step="0.01"
-          formControlName="amount"
-          [attr.aria-invalid]="amountError ? true : null"
-          [attr.aria-describedby]="amountError ? 'amount-error' : null"
-        />
-        @if (amountError) {
-          <p id="amount-error" class="error">{{ amountError }}</p>
-        }
-      </div>
-
-      <fieldset>
-        <legend>Tipo</legend>
-        <label><input type="radio" formControlName="type" value="income" /> Receita</label>
-        <label><input type="radio" formControlName="type" value="expense" /> Despesa</label>
-      </fieldset>
-
-      <div class="field">
-        @let categoryError = errorMessage('category');
-        <label for="category">Categoria</label>
-        <input
-          id="category"
-          formControlName="category"
-          [attr.aria-invalid]="categoryError ? true : null"
-          [attr.aria-describedby]="categoryError ? 'category-error' : null"
-        />
-        @if (categoryError) {
-          <p id="category-error" class="error">{{ categoryError }}</p>
-        }
-      </div>
-
-      <div class="field">
-        @let dateError = errorMessage('date');
-        <label for="date">Data</label>
-        <input
-          id="date"
-          type="date"
-          formControlName="date"
-          [attr.aria-invalid]="dateError ? true : null"
-          [attr.aria-describedby]="dateError ? 'date-error' : null"
-        />
-        @if (dateError) {
-          <p id="date-error" class="error">{{ dateError }}</p>
-        }
-      </div>
-
-      @if (saveError()) {
-        <p role="alert" class="error">Não foi possível salvar a transação. Tente novamente.</p>
-      }
-
-      <div class="actions">
-        <button type="submit" [disabled]="saving()">
-          {{ saving() ? 'Salvando...' : 'Salvar' }}
-        </button>
-        <a routerLink="./" [relativeTo]="route.parent">Cancelar</a>
-      </div>
-    </form>
+        <div class="actions">
+          <button type="submit" [disabled]="saving()">
+            {{ saving() ? 'Salvando...' : 'Salvar' }}
+          </button>
+          <a routerLink="./" [relativeTo]="route.parent">Cancelar</a>
+        </div>
+      </form>
+    }
   `,
   styles: `
     form {
@@ -170,6 +177,11 @@ export class TransactionForm {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly route = inject(ActivatedRoute);
 
+  /** Id da transação em edição, ou null quando a rota é "new". */
+  protected readonly id = this.readId();
+
+  protected readonly loading = signal(this.id !== null);
+  protected readonly loadError = signal(false);
   protected readonly saving = signal(false);
   protected readonly saveError = signal(false);
 
@@ -181,6 +193,24 @@ export class TransactionForm {
     // O input de data usa sempre o formato ISO, por isso 'en-US' e não o idioma da tela.
     date: [formatDate(new Date(), 'yyyy-MM-dd', 'en-US'), Validators.required],
   });
+
+  constructor() {
+    if (this.id !== null) {
+      this.api
+        .get(this.id)
+        .pipe(takeUntilDestroyed())
+        .subscribe({
+          next: (transaction) => {
+            this.form.patchValue(transaction);
+            this.loading.set(false);
+          },
+          error: () => {
+            this.loadError.set(true);
+            this.loading.set(false);
+          },
+        });
+    }
+  }
 
   protected errorMessage(field: Field): string | null {
     const control = this.form.controls[field];
@@ -210,16 +240,25 @@ export class TransactionForm {
 
     this.saving.set(true);
     this.saveError.set(false);
-    this.api
-      .create(transaction)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => this.goToList(),
-        error: () => {
-          this.saving.set(false);
-          this.saveError.set(true);
-        },
-      });
+    const request =
+      this.id === null
+        ? this.api.create(transaction)
+        : this.api.update({ id: this.id, ...transaction });
+
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this.goToList(),
+      error: () => {
+        this.saving.set(false);
+        this.saveError.set(true);
+      },
+    });
+  }
+
+  private readId(): number | null {
+    // Lido da rota e não com withComponentInputBinding: dentro do shell, quem
+    // configura o router é o shell, e o remote não deve depender dessa opção.
+    const id = this.route.snapshot.paramMap.get('id');
+    return id === null ? null : Number(id);
   }
 
   private goToList(): void {
