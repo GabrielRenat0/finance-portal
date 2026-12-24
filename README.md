@@ -2,6 +2,8 @@
 
 Portal financeiro em Angular para cadastrar receitas e despesas e acompanhar o saldo. Ele é dividido em duas aplicações, um shell e um micro front-end de transações, ligadas em tempo de execução com Native Federation.
 
+**Ver online:** <https://finance-portal-shell.vercel.app>. É uma demonstração pública e sem login: não cadastre dados reais.
+
 ## Funcionalidades
 
 - Lista de transações com descrição, valor, tipo, categoria e data

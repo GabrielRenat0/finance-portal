@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { environment } from '../../environments/environment';
 import { NewTransaction, Transaction } from './transaction';
 import { TransactionApi } from './transaction-api';
 
-const url = 'http://localhost:3000/transactions';
+const url = environment.apiUrl;
 
 const newSalary: NewTransaction = {
   description: 'Salário',

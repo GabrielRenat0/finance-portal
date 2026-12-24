@@ -1,6 +1,7 @@
 import { initFederation } from '@angular-architects/native-federation';
+import { environment } from './environments/environment';
 
-initFederation('federation.manifest.json', {
+initFederation(environment.federationManifest, {
   hostRemoteEntry: { url: './remoteEntry.json' },
 })
   .catch((err) => console.error(err))
