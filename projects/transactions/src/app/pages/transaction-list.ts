@@ -1,13 +1,19 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Summary } from '../components/summary';
+import { TransactionFilter, TransactionFilterValue } from '../components/transaction-filter';
 import { Transaction } from '../data/transaction';
 import { TransactionApi } from '../data/transaction-api';
 
+/** Deixa a busca indiferente a maiúsculas e acentos: "salario" encontra "Salário". */
+function normalize(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
 @Component({
   selector: 'app-transaction-list',
-  imports: [CurrencyPipe, DatePipe, Summary],
+  imports: [CurrencyPipe, DatePipe, Summary, TransactionFilter],
   template: `
     <h1>Transações</h1>
     @if (loading()) {
@@ -16,9 +22,10 @@ import { TransactionApi } from '../data/transaction-api';
       <p role="alert">Não foi possível carregar as transações.</p>
     } @else {
       <app-summary [transactions]="transactions()" />
+      <app-transaction-filter [filter]="filter()" (filterChange)="filter.set($event)" />
 
       <ul class="transactions">
-        @for (item of transactions(); track item.id) {
+        @for (item of filteredTransactions(); track item.id) {
           <li>
             <div class="details">
               <span class="description">{{ item.description }}</span>
@@ -30,7 +37,13 @@ import { TransactionApi } from '../data/transaction-api';
             </div>
           </li>
         } @empty {
-          <li>Nenhuma transação cadastrada.</li>
+          <li>
+            {{
+              transactions().length
+                ? 'Nenhuma transação encontrada.'
+                : 'Nenhuma transação cadastrada.'
+            }}
+          </li>
         }
       </ul>
     }
@@ -80,6 +93,18 @@ export class TransactionList {
   protected readonly transactions = signal<Transaction[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
+  protected readonly filter = signal<TransactionFilterValue>({ type: 'all', search: '' });
+
+  protected readonly filteredTransactions = computed(() => {
+    const { type, search } = this.filter();
+    const term = normalize(search.trim());
+
+    return this.transactions().filter(
+      (transaction) =>
+        (type === 'all' || transaction.type === type) &&
+        normalize(transaction.description).includes(term),
+    );
+  });
 
   constructor() {
     this.api
