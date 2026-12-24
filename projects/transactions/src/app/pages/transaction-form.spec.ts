@@ -88,6 +88,19 @@ describe('TransactionForm', () => {
       http.verify();
     });
 
+    it('should not send texts longer than the API accepts', async () => {
+      fill('description', 'x'.repeat(101));
+      fill('amount', '10');
+      fill('category', 'x'.repeat(51));
+      submit();
+      await harness.fixture.whenStable();
+
+      const text = element().textContent;
+      expect(text).toContain('A descrição pode ter no máximo 100 caracteres.');
+      expect(text).toContain('A categoria pode ter no máximo 50 caracteres.');
+      http.verify();
+    });
+
     it('should move the focus to the first invalid field', async () => {
       fill('description', 'Freelance');
       submit();

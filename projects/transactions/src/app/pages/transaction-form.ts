@@ -36,6 +36,7 @@ const errorMessages: Record<Field, Record<string, string>> = {
   description: {
     required: 'Informe a descrição.',
     minlength: 'A descrição precisa ter pelo menos 3 caracteres.',
+    maxlength: 'A descrição pode ter no máximo 100 caracteres.',
   },
   amount: {
     required: 'Informe o valor.',
@@ -44,6 +45,7 @@ const errorMessages: Record<Field, Record<string, string>> = {
   category: {
     required: 'Informe a categoria.',
     minlength: 'Informe a categoria.',
+    maxlength: 'A categoria pode ter no máximo 50 caracteres.',
   },
   date: {
     required: 'Informe a data.',
@@ -68,6 +70,7 @@ const errorMessages: Record<Field, Record<string, string>> = {
           <label for="description">Descrição</label>
           <input
             id="description"
+            maxlength="100"
             formControlName="description"
             [attr.aria-invalid]="descriptionError ? true : null"
             [attr.aria-describedby]="descriptionError ? 'description-error' : null"
@@ -105,6 +108,7 @@ const errorMessages: Record<Field, Record<string, string>> = {
           <label for="category">Categoria</label>
           <input
             id="category"
+            maxlength="50"
             formControlName="category"
             [attr.aria-invalid]="categoryError ? true : null"
             [attr.aria-describedby]="categoryError ? 'category-error' : null"

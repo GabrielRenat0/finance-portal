@@ -8,6 +8,7 @@
 
 # Node
 /node_modules
+/server/node_modules
 npm-debug.log
 yarn-error.log
 
@@ -38,6 +39,10 @@ yarn-error.log
 testem.log
 /typings
 __screenshots__/
+
+# Vercel CLI and local secrets
+.vercel
+.env*
 
 # System files
 .DS_Store

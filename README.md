@@ -19,12 +19,14 @@ shell (porta 4200)            menu, layout e rotas principais
    |  carrega em tempo de execução
 transactions (porta 4201)     telas de transações
    |  HTTP
-API REST (porta 3000)         json-server
+API REST                      localmente: json-server (porta 3000)
+                              em produção: função serverless na Vercel + Postgres no Neon
 ```
 
 - **shell:** a aplicação principal (host). Não conhece as regras de transações.
 - **transactions:** uma aplicação independente (remote), que expõe apenas as suas rotas.
 - **Native Federation:** faz o shell carregar o remote e compartilhar com ele as bibliotecas do Angular.
+- **API (`server/`):** uma função só atende `/transactions` e `/transactions/:id`, com os mesmos endereços do json-server. Ela valida os dados de novo no servidor, guarda no máximo 100 transações e usa consultas com parâmetros, sem montar SQL com o texto recebido.
 
 O código da transactions fica separado em `data` (modelo e acesso à API), `pages` (telas ligadas a rotas) e `components` (partes visuais reutilizáveis).
 
@@ -32,7 +34,7 @@ Em um projeto deste tamanho, micro front-end não seria necessário: ele foi usa
 
 ## Tecnologias
 
-Angular 22 (componentes standalone, signals e formulários reativos), TypeScript, Native Federation, json-server, Vitest e ESLint.
+Angular 22 (componentes standalone, signals e formulários reativos), TypeScript, Native Federation, json-server, Vitest e ESLint. Em produção, Vercel Functions e Postgres no Neon.
 
 ## Como rodar
 
@@ -58,9 +60,13 @@ Abra <http://localhost:4200>. O que você cadastrar fica gravado no `db.json`; p
 npx ng test transactions --watch=false
 npx ng test shell --watch=false
 npx ng lint
+
+cd server && npm install && npm run typecheck && npm test   # API serverless
 ```
 
 Os testes cobrem o serviço da API, o cálculo do saldo, o formulário (inclusive que um formulário inválido não chama a API), a lista com a API fora do ar e a exclusão com confirmação.
+
+Os testes da API rodam sem banco, com um repositório em memória. Eles cobrem a validação de cada campo, os códigos de resposta (201, 204, 400, 404, 405, 409, 413 e 500), o CORS e o limite de transações. O CI roda tudo isso a cada push.
 
 ## Acessibilidade
 

@@ -18,9 +18,20 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
       - run: npm ci
       - run: npx ng lint
       - run: npx ng test transactions --watch=false
       - run: npx ng test shell --watch=false
       - run: npx ng build transactions
       - run: npx ng build shell
+
+      # A API serverless tem as próprias dependências, na pasta server.
+      - run: npm ci
+        working-directory: server
+      - run: npm run typecheck
+        working-directory: server
+      - run: npm test
+        working-directory: server

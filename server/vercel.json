@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["gru1"],
+  "rewrites": [
+    { "source": "/transactions", "destination": "/api/transactions" },
+    { "source": "/transactions/:id", "destination": "/api/transactions?id=:id" }
+  ]
+}
