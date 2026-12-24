@@ -5,4 +5,8 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./pages/transaction-list').then((m) => m.TransactionList),
   },
+  {
+    path: 'new',
+    loadComponent: () => import('./pages/transaction-form').then((m) => m.TransactionForm),
+  },
 ];

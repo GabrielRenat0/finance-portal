@@ -1,6 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { Summary } from '../components/summary';
 import { TransactionFilter, TransactionFilterValue } from '../components/transaction-filter';
 import { Transaction } from '../data/transaction';
@@ -13,9 +14,13 @@ function normalize(text: string): string {
 
 @Component({
   selector: 'app-transaction-list',
-  imports: [CurrencyPipe, DatePipe, Summary, TransactionFilter],
+  imports: [CurrencyPipe, DatePipe, RouterLink, Summary, TransactionFilter],
   template: `
-    <h1>Transações</h1>
+    <header class="header">
+      <h1>Transações</h1>
+      <a routerLink="new">Nova transação</a>
+    </header>
+
     @if (loading()) {
       <p role="status">Carregando...</p>
     } @else if (error()) {
@@ -49,6 +54,14 @@ function normalize(text: string): string {
     }
   `,
   styles: `
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
     .transactions {
       list-style: none;
       padding: 0;
