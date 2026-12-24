@@ -7,7 +7,10 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "api": "json-server --watch db.json --port 3000",
+    "start:transactions": "ng serve transactions",
+    "start:shell": "ng serve shell"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
