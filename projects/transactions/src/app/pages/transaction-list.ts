@@ -1,12 +1,13 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Summary } from '../components/summary';
 import { Transaction } from '../data/transaction';
 import { TransactionApi } from '../data/transaction-api';
 
 @Component({
   selector: 'app-transaction-list',
-  imports: [CurrencyPipe, DatePipe],
+  imports: [CurrencyPipe, DatePipe, Summary],
   template: `
     <h1>Transações</h1>
     @if (loading()) {
@@ -14,6 +15,8 @@ import { TransactionApi } from '../data/transaction-api';
     } @else if (error()) {
       <p role="alert">Não foi possível carregar as transações.</p>
     } @else {
+      <app-summary [transactions]="transactions()" />
+
       <ul class="transactions">
         @for (item of transactions(); track item.id) {
           <li>
